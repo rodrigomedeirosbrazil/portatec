@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Validation\Rules\Password;
 
 class UserResource extends Resource
 {
@@ -29,17 +30,33 @@ class UserResource extends Resource
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->required(),
+                    ->label(__('app.name'))
+                    ->required()
+                    ->maxLength(255),
 
                 TextInput::make('email')
+                    ->label(__('app.email'))
                     ->email()
-                    ->required(),
-
-                TextInput::make('password')
                     ->required()
+                    ->maxLength(255)
+                    ->unique(ignoreRecord: true),
+
+                // O model esconde `password` ($hidden), então na edição o campo
+                // sempre abre vazio. Vazio = manter a senha atual: só é
+                // obrigatório na criação e só vai para o model quando preenchido.
+                // O hash fica a cargo do cast `hashed` do User.
+                TextInput::make('password')
+                    ->label(__('app.password'))
                     ->password()
                     ->revealable()
-                    ->maxLength(255),
+                    ->autocomplete('new-password')
+                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->rule(Password::default())
+                    ->maxLength(255)
+                    ->helperText(fn (string $operation): ?string => $operation === 'edit'
+                        ? __('app.password_keep_current_hint')
+                        : null),
             ]);
     }
 

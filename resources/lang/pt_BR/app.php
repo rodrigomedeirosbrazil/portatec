@@ -501,6 +501,7 @@ return [
     'password' => 'Senha',
     'password_confirmation' => 'Confirmar senha',
     'new_password' => 'Nova senha',
+    'password_keep_current_hint' => 'Deixe em branco para manter a senha atual.',
     'forgot_password_subtitle' => 'Informe seu e-mail para receber o link de redefinição',
     'forgot_password_send_link' => 'Enviar link',
     'forgot_password_back_to_login' => 'Voltar ao login',
